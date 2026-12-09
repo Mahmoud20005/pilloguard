@@ -1,4 +1,4 @@
-# 💤 PilloGuard
+[12/9/26 10:30 PM] Instinct: # 💤 PilloGuard
 ## AI-Powered Closed-Loop Pneumatic Sleep Assistance System
 
 <p align="center">
@@ -9,15 +9,11 @@
   <b>From passive sleep monitoring to intelligent, closed-loop pneumatic intervention.</b>
 </p>
 
-<p align="center">
-  <b>MYOSA 6.0 × IEEE Sensors Council</b>
-</p>
-
 ---
 
 ## 🎯 Overview
 
-PilloGuard is an intelligent sleep-assistance prototype developed during the **MYOSA 6.0 Development Phase**, organized by the **IEEE Sensors Council**.
+PilloGuard is an intelligent sleep-assistance prototype: a pillow that senses snoring and head position, decides whether an intervention is warranted, and inflates a targeted pneumatic zone under closed-loop pressure control.
 
 The system combines:
 
@@ -31,7 +27,7 @@ The system combines:
 - 📊 Closed-loop pressure feedback
 - 📱 Flutter mobile application
 - 💾 Local sleep-session storage
-- 🛠️ MYOSA Mini Kit integration
+- 🛠️ ESP32-based embedded hardware
 
 The core concept is:
 
@@ -90,7 +86,7 @@ PilloGuard follows a closed-loop control philosophy:
                          ▼                     │
                     ┌─────────┐                │
                     │  Pumps  │                │
-                    └────┬────┘                │
+[12/9/26 10:30 PM] Instinct: └────┬────┘                │
                          │                     │
                          ▼                     │
                 ┌─────────────────┐            │
@@ -166,7 +162,7 @@ This feedback mechanism is one of the main engineering concepts behind PilloGuar
 
 PilloGuard uses the mobile device microphone to detect snoring events.
 
-The audio stream is processed using a machine-learning-based audio classification approach.
+The audio stream is captured at 16 kHz mono, cut into one-second windows, and converted to **MFCC features (40 coefficients × 63 frames)**. A custom **CNN (V1)** classifies each window, running on **TensorFlow Lite** on the phone. Inference stays on the device, and raw audio is neither stored nor uploaded.
 
 The system can determine:
 
@@ -226,8 +222,7 @@ Pressure Sensor
   ▼
 ESP32
 ```
-
-This allows the system to provide targeted pneumatic intervention instead of continuously inflating the entire pillow.
+[12/9/26 10:30 PM] Instinct: This allows the system to provide targeted pneumatic intervention instead of continuously inflating the entire pillow.
 
 Each pneumatic zone can be controlled independently according to the detected head position and system decision.
 
@@ -249,20 +244,22 @@ This converts the pneumatic subsystem from a simple open-loop actuator into a **
 
 ---
 
-# 🛠️ MYOSA Mini Kit Integration
+# 🛠️ Hardware Platform
 
-PilloGuard uses the **MYOSA Mini Kit** as part of its embedded sensing, control, and local monitoring platform.
+PilloGuard runs on an **ESP32-WROOM-32E** that handles sensing, decisions and pneumatic control, with the mobile application as the monitoring interface.
 
-The MYOSA ESP32-based motherboard acts as the main embedded controller and sensor interface.
+## Components Used
 
-## MYOSA Components Used
-
-| MYOSA Component | Function in PilloGuard |
+| Component | Function in PilloGuard |
 |---|---|
-| **MYOSA ESP32 Motherboard** | Main embedded controller and sensor interface |
-| **OLED / SSD1306** | Local system status and sensor feedback |
-| **BMP180** | Local pressure and temperature measurements |
+| **ESP32-WROOM-32E** | Main embedded controller and sensor interface |
+| **SSD1306 OLED** | Local system status and sensor feedback |
+| **BMP180** | Ambient pressure and ambient temperature measurement |
 | **APDS9960** | Ambient light, proximity, and gesture sensing |
+| **MPU6050** | Head movement and orientation |
+| **3 × 0–40 kPa pressure sensors** | One per pneumatic zone, for closed-loop pressure feedback |
+| **3 × mini pumps with relay modules** | Independent inflation of each pillow zone |
+| **Smartwatch** | SpO₂ and heart rate |
 
 ### 🖥️ OLED Display
 
@@ -270,12 +267,9 @@ The OLED provides local feedback from the embedded system, allowing important se
 
 ### 🌡️ BMP180
 
-The BMP180 provides:
+The BMP180 measures **ambient pressure and ambient temperature**.
 
-- Pressure measurements
-- Temperature measurements
-
-These measurements are used as part of the local MYOSA sensing layer.
+It is a barometric sensor: the temperature it reports is the temperature of the air around the board, not body temperature. It is used for environmental context and sensor sanity checks, and it is not a physiological measurement.
 
 ### 💡 APDS9960
 
@@ -294,7 +288,7 @@ The MPU6050 is used for:
 - Head movement information
 - Orientation information
 
-The MPU6050 is used as an additional motion-sensing component for the PilloGuard control system.
+The MPU6050 is the motion-sensing component for the PilloGuard control system.
 
 ---
 
@@ -358,8 +352,7 @@ The application is also designed to support background monitoring so that monito
 ---
 
 # 📡 Bluetooth Low Energy
-
-**Bluetooth Low Energy (BLE)** provides wireless communication between supported monitoring hardware and the mobile application.
+[12/9/26 10:30 PM] Instinct: **Bluetooth Low Energy (BLE)** provides wireless communication between supported monitoring hardware and the mobile application.
 
 BLE is used as part of the system's communication layer for transferring relevant monitoring information while maintaining a low-power wireless connection.
 
@@ -404,7 +397,7 @@ This creates a time-series representation of a sleep session and provides a foun
   <img src="hardware/WhatsApp Image 2026-08-25 at 9.10.55 PM.jpeg" width="850">
 </p>
 
-*Complete PilloGuard prototype setup, including the MYOSA platform, pneumatic actuation system, pressure-feedback components, and monitoring hardware.*
+*Complete PilloGuard prototype setup, including the pillow, the pneumatic actuation system, the pressure-feedback components, and the monitoring hardware.*
 
 ---
 
@@ -428,8 +421,8 @@ This version presents the same project demonstration with Arabic translation whi
 
 ## 🔧 Hardware Setup
 
-1. Connect the MYOSA ESP32 motherboard.
-2. Connect the MYOSA Mini Kit components.
+1. Connect the ESP32-WROOM-32E board.
+2. Connect the SSD1306 OLED, the APDS9960 and the BMP180 over I²C.
 3. Connect the MPU6050 for movement and orientation tracking.
 4. Connect the three pneumatic pressure sensors.
 5. Connect the three pumps through relay modules.
@@ -487,13 +480,12 @@ flutter run
 | Category | Technologies |
 |---|---|
 | **Embedded** | ESP32, Arduino/C++ |
-| **MYOSA** | MYOSA Mini Kit |
 | **Motion** | MPU6050 |
-| **Local Sensors** | BMP180, APDS9960 |
+| **Local Sensors** | BMP180 (ambient pressure and temperature), APDS9960 |
 | **Display** | OLED / SSD1306 |
 | **Pneumatics** | Pumps, Relays, 0–40 kPa Pressure Sensors |
 | **Physiological** | Smartwatch, SpO₂, Heart Rate |
-| **AI** | Machine Learning, TensorFlow Lite, YAMNet |
+| **AI** | Custom CNN (V1) over MFCC features, TensorFlow Lite |
 | **Mobile** | Flutter, Dart |
 | **Communication** | Bluetooth Low Energy (BLE) |
 | **Background Monitoring** | Flutter Background Service |
@@ -508,7 +500,7 @@ flutter run
                          │  Microphone  │
                          └──────┬───────┘
                                 │
-                                ▼
+[12/9/26 10:30 PM] Instinct: ▼
                       ┌───────────────────┐
                       │ Snoring Detection │
                       └─────────┬─────────┘
@@ -636,10 +628,12 @@ pilloguard/
 ├── pilloguard_esp32.ino
 │
 ├── cover.jpeg
-├── pilloguard_system.jpg
 │
 ├── hardware/
-│   └── hardware.jpg
+[12/9/26 10:30 PM] Instinct: │   └── (prototype photos)
+│
+├── mobile app/
+│   └── (Flutter application)
 │
 ├── pilloguard-demo.mp4
 └── pilloguard-demo-translated.mp4
@@ -669,18 +663,6 @@ pilloguard/
 
 Special thanks to **Ahmad Elshafee** for his valuable support and contribution throughout the project.
 
-We also acknowledge the **MYOSA Sensors team** for providing the MYOSA platform and sensor development ecosystem that supported the development and prototyping of PilloGuard.
-
----
-
-# 🏆 MYOSA 6.0
-
-PilloGuard was developed during the **MYOSA 6.0 Development Phase**, organized by the **IEEE Sensors Council**.
-
-The project provided hands-on experience across:
-
-**Artificial Intelligence • Embedded Systems • Sensors • IoT • BLE • Pneumatic Control • Mobile Development • Hardware Integration**
-
 ---
 
 # 📖 Full Technical Documentation
@@ -695,9 +677,9 @@ The full technical documentation includes detailed explanations of the system ar
 
 # 📌 Project Status
 
-**Prototype / Development Phase**
+**Prototype**
 
-PilloGuard is an engineering prototype developed as part of the **MYOSA 6.0 Development Phase**.
+PilloGuard is an engineering prototype. It is not a medical device, and it has not been validated in a clinical sleep study.
 
 The current prototype demonstrates the integration of:
 
@@ -711,6 +693,8 @@ The current prototype demonstrates the integration of:
 
 <p align="center">
   <i>From passive sleep monitoring to intelligent,<br>
+  closed-loop pneumatic intervention.</i>
+</p>
   closed-loop pneumatic intervention.</i>
 </p>
 
