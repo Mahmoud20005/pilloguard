@@ -1,4 +1,3 @@
-[12/9/26 10:30 PM] Instinct: # 💤 PilloGuard
 ## AI-Powered Closed-Loop Pneumatic Sleep Assistance System
 
 <p align="center">
