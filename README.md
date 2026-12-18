@@ -85,7 +85,7 @@ PilloGuard follows a closed-loop control philosophy:
                          ▼                     │
                     ┌─────────┐                │
                     │  Pumps  │                │
-[12/9/26 10:30 PM] Instinct: └────┬────┘                │
+                    └────┬────┘                │
                          │                     │
                          ▼                     │
                 ┌─────────────────┐            │
@@ -499,7 +499,7 @@ flutter run
                          │  Microphone  │
                          └──────┬───────┘
                                 │
-[12/9/26 10:30 PM] Instinct: ▼
+                                ▼
                       ┌───────────────────┐
                       │ Snoring Detection │
                       └─────────┬─────────┘
